@@ -1,0 +1,8 @@
+import { X, Mail, Phone, ShoppingBag } from "lucide-react";
+import { motion } from "framer-motion";
+import { trpc } from "@/lib/trpc";
+
+export default function CustomerProfileDrawer({ customerId, onClose }: { customerId: number; onClose: () => void }) {
+  const detail = trpc.customers.detail.useQuery({ id: customerId }, { retry: false });
+  return <div className="drawer-backdrop" onClick={onClose}><motion.aside className="order-drawer" initial={{ x: "100%" }} animate={{ x: 0 }} onClick={e => e.stopPropagation()}><div className="drawer-header"><div><span className="eyebrow">Customer profile</span><h2>{detail.data?.customer.name ?? "Loading…"}</h2></div><button className="icon-button" onClick={onClose}><X size={18} /></button></div>{detail.data && <><div className="drawer-customer" style={{ padding: "20px 0", borderBottom: "1px solid var(--line)" }}><div className="avatar large-avatar">{detail.data.customer.name.split(" ").map(part => part[0]).join("").slice(0,2)}</div><div><strong>{detail.data.customer.email}</strong><span>{detail.data.customer.phone || "No phone number"}</span></div></div><div className="drawer-section"><h4><Mail size={12} /> Contact</h4><p className="subheading">{detail.data.customer.email}</p>{detail.data.customer.phone && <p className="subheading"><Phone size={12} /> {detail.data.customer.phone}</p>}</div><div className="drawer-section"><h4><ShoppingBag size={12} /> Order history</h4>{detail.data.orders.length ? detail.data.orders.map(order => <div className="payment-row" key={order.id} style={{ marginBottom: 12 }}><div><strong>{order.orderNumber}</strong><span>{order.status} · ${Number(order.total).toFixed(2)}</span></div></div>) : <p className="subheading">No orders yet.</p>}</div></>}</motion.aside></div>;
+}
